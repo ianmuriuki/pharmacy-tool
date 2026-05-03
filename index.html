@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AfyaMeet — Pharmacy</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav class="nav">
+    <div class="nav-inner">
+      <div class="logo">
+        <img src="public/logo.png" alt="AfyaMeet" class="logo-img" onerror="this.style.display='none';document.getElementById('logo-text').style.display='flex'" />
+        <div id="logo-text" class="logo-fallback" style="display:none">
+          <div class="logo-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+            </svg>
+          </div>
+          <span class="logo-name">AfyaMeet</span>
+        </div>
+      </div>
+      <div class="tab-switch">
+        <button class="tab-btn active" onclick="switchTab('patient')" id="tab-patient">Patient</button>
+        <button class="tab-btn" onclick="switchTab('pharmacy')" id="tab-pharmacy">Pharmacy Portal</button>
+      </div>
+      <span class="nav-label">Pharmacy Demo</span>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <div class="hero" id="hero">
+    <div class="hero-inner">
+      <h1 class="hero-title" id="hero-title">Online Pharmacy</h1>
+      <p class="hero-sub" id="hero-sub">Enter your prescription code from your doctor to order medication.</p>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <main class="main">
+
+    <!-- ── PATIENT FLOW ── -->
+    <div id="view-patient">
+
+      <!-- Steps -->
+      <div class="steps" id="steps">
+        <div class="step" id="step-dot-1">
+          <div class="step-dot active">1</div>
+          <span class="step-label">Enter Code</span>
+        </div>
+        <div class="step-line" id="line-1"></div>
+        <div class="step" id="step-dot-2">
+          <div class="step-dot">2</div>
+          <span class="step-label">Select Pharmacy</span>
+        </div>
+        <div class="step-line" id="line-2"></div>
+        <div class="step" id="step-dot-3">
+          <div class="step-dot">3</div>
+          <span class="step-label">Payment</span>
+        </div>
+        <div class="step-line" id="line-3"></div>
+        <div class="step" id="step-dot-4">
+          <div class="step-dot">4</div>
+          <span class="step-label">Confirmation</span>
+        </div>
+      </div>
+
+      <!-- Step 1: Enter code -->
+      <div class="card" id="s1">
+        <h2 class="card-title">Enter Prescription Code</h2>
+        <p class="card-sub">Your doctor provided a unique code after your consultation.</p>
+        <input type="text" id="rx-input" class="input-code" placeholder="e.g. RX-001" oninput="this.value=this.value.toUpperCase()" />
+        <p class="error-msg" id="rx-error"></p>
+        <div class="sample-codes">
+          <span class="sample-label">Try:</span>
+          <button class="chip" onclick="document.getElementById('rx-input').value='RX-001'">RX-001</button>
+          <button class="chip" onclick="document.getElementById('rx-input').value='RX-002'">RX-002</button>
+          <button class="chip" onclick="document.getElementById('rx-input').value='RX-003'">RX-003</button>
+        </div>
+        <button class="btn-primary btn-full" onclick="verifyCode()">Verify Prescription →</button>
+      </div>
+
+      <!-- Step 2: Prescription + pharmacy -->
+      <div id="s2" class="hidden">
+        <div class="card" id="rx-info"></div>
+        <div class="card" id="rx-meds"></div>
+        <h3 class="section-title">Select a Pharmacy</h3>
+        <div id="pharmacy-list"></div>
+      </div>
+
+      <!-- Step 3: Payment -->
+      <div class="card hidden" id="s3">
+        <h2 class="card-title">Choose Payment Method</h2>
+        <p class="card-sub" id="s3-pharmacy-name"></p>
+        <div class="pay-options">
+          <div class="pay-option" onclick="selectPayMethod('mpesa')" id="pay-mpesa">
+            <div class="pay-icon">📱</div>
+            <div>
+              <p class="pay-title">M-Pesa</p>
+              <p class="pay-sub">Pay via mobile money</p>
+            </div>
+          </div>
+          <div class="pay-option" onclick="selectPayMethod('card')" id="pay-card">
+            <div class="pay-icon">💳</div>
+            <div>
+              <p class="pay-title">Card</p>
+              <p class="pay-sub">Visa or Mastercard</p>
+            </div>
+          </div>
+        </div>
+        <div id="mpesa-field" class="hidden">
+          <label class="field-label">M-Pesa Phone Number</label>
+          <input type="text" id="mpesa-phone" class="input" value="+254" />
+        </div>
+        <div id="pay-spinner" class="hidden">
+          <div class="spinner-wrap">
+            <div class="spinner"></div>
+            <p id="pay-spinner-msg">Processing payment...</p>
+          </div>
+        </div>
+        <button class="btn-primary btn-full" id="pay-btn" onclick="pay()">Pay Now</button>
+      </div>
+
+      <!-- Step 4: Success -->
+      <div class="card hidden text-center" id="s4">
+        <div class="success-icon">✓</div>
+        <h2 class="card-title">Payment Successful</h2>
+        <p class="card-sub" id="s4-pharmacy"></p>
+        <div class="disp-code-box">
+          <p class="disp-label">Dispensing Code</p>
+          <p class="disp-code" id="s4-code"></p>
+        </div>
+        <p class="hint-text" id="s4-patient"></p>
+        <button class="btn-outline" onclick="resetPatient()">New Prescription</button>
+      </div>
+
+    </div>
+
+    <!-- ── PHARMACY PORTAL ── -->
+    <div id="view-pharmacy" class="hidden">
+
+      <div class="card" id="ph-enter" >
+        <h2 class="card-title">Verify Dispensing Code</h2>
+        <p class="card-sub">Enter the code provided by the patient to retrieve their prescription.</p>
+        <input type="text" id="disp-input" class="input-code" placeholder="e.g. DISP-7X9K2" oninput="this.value=this.value.toUpperCase()" />
+        <p class="error-msg" id="disp-error"></p>
+        <div class="sample-codes">
+          <span class="sample-label">Try:</span>
+          <button class="chip" onclick="document.getElementById('disp-input').value='DISP-7X9K2'">DISP-7X9K2</button>
+          <button class="chip" onclick="document.getElementById('disp-input').value='DISP-4M3N8'">DISP-4M3N8</button>
+          <button class="chip" onclick="document.getElementById('disp-input').value='DISP-2P6R1'">DISP-2P6R1</button>
+        </div>
+        <button class="btn-primary btn-full" onclick="verifyDisp()">Verify Code →</button>
+      </div>
+
+      <div id="ph-order" class="hidden">
+        <div class="card" id="ph-order-info"></div>
+        <div class="card" id="ph-order-meds"></div>
+        <div id="ph-spinner" class="hidden">
+          <div class="spinner-wrap">
+            <div class="spinner"></div>
+            <p>Recording dispense...</p>
+          </div>
+        </div>
+        <button class="btn-primary btn-full" id="dispense-btn" onclick="confirmDispense()">Confirm Dispense</button>
+      </div>
+
+      <div class="card hidden text-center" id="ph-success">
+        <div class="success-icon">✓</div>
+        <h2 class="card-title">Dispensed Successfully</h2>
+        <p class="card-sub" id="ph-success-name"></p>
+        <p class="hint-text" id="ph-success-time"></p>
+        <button class="btn-outline" onclick="resetPharmacy()">New Dispense</button>
+      </div>
+
+    </div>
+
+  </main>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
